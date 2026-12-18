@@ -1,68 +1,56 @@
 @import "tailwindcss";
 
-/* ==========================================================================
-   PROJECT AURUM — ROYAL BORDEAUX CRIMSON, CHAMPAGNE GOLD & CRISP PEARL
-   - Display: Sentient (Fontshare — open, generous, sturdy editorial serif)
-   - Companion: Switzer (500/600/700 crisp Swiss sans) · Data: Azeret Mono
-   - Zero cramped tracking · Two-tone Double-Bezel modals · WCAG 2.2 AA/AAA
-   ========================================================================== */
-
 :root {
-  /* Dark Anchor: Royal Bordeaux / Crimson Velvet */
-  --obsidian-950: #1e0308;
-  --obsidian-900: #2e060d;
-  --obsidian-850: #420a14;
-  --obsidian-750: #5d111e;
+  /* Posh Ruby Velvet / Haute-Joaillerie Oxblood (Dark Default) */
+  --ruby-0: #120203;
+  --ruby-1: #1a0304;
+  --ruby-2: #2b0608;
+  --ruby-3: #3d090c;
+  --ruby-4: #590e13;
+  --ruby-accent: #7d1117;
 
-  /* Light Anchor: Crisp Pure White & Soft Warm Pearl */
-  --paper-pure: #ffffff;
-  --paper-mineral: #faf6f4;
-  --paper-stone: #f1eae6;
-  --hairline-light: #e5dad5;
-  --hairline-strong: #cfbeb7;
+  /* Warm Alabaster Contrast Chapters */
+  --paper-0: #ffffff;
+  --paper-1: #fbf7f6;
+  --paper-2: #f2ebe9;
+  --hairline-light: #e6dbd9;
+  --hairline-strong: #d1bfbc;
 
-  /* Solid Inks on Dark Bordeaux Surfaces */
-  --ink-dark-1: #fffaf5;
-  --ink-dark-2: #e6d3d6;
-  --ink-dark-3: #c2a5aa;
+  /* Inks */
+  --ink-dark-1: #fffaf6;
+  --ink-dark-2: #ebd7d8;
+  --ink-dark-3: #ccaeb0;
+  --ink-light-1: #1a0405;
+  --ink-light-2: #4a2c2e;
+  --ink-light-3: #6e4f51;
 
-  /* Solid Inks on Light Surfaces */
-  --ink-light-1: #1d0509;
-  --ink-light-2: #492d32;
-  --ink-light-3: #6c4f55;
-
-  /* Owned Brand Color: Champagne Bullion Gold */
-  --gold-bright: #f7df9e;
-  --gold-bullion: #e4be6c;
-  --gold-deep: #c99c45;
-  --bronze-ink: #7d530e;
-  --bronze-soft: #f8f0df;
-
-  /* Semantic Status */
+  /* 22K Liquid Bullion Gold & Semantic Status */
+  --gold-bright: #f7dfa3;
+  --gold-bullion: #e5be6a;
+  --gold-deep: #9c6c22;
+  --bronze-ink: #7d500d;
   --ok-dark: #74e3ad;
   --ok-light: #0f6b45;
+  --warn-dark: #f2c97d;
   --err-dark: #ff9c94;
-  --err-light: #9e1c26;
-  --err-surface-light: #fdf0f1;
+  --err-light: #8f141c;
+  --err-surface-light: #fdf1f1;
 
-  /* Typography — Breathable Sentient (Medium 500) + Crisp Switzer */
+  /* Typography & Scale */
   --font-display: 'Sentient', Georgia, 'Times New Roman', serif;
   --font-sans: 'Switzer', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  /* Clear, Uncramped Scale */
-  --text-hero: clamp(2.05rem, 1.25rem + 3.3vw, 4.35rem);
-  --text-h2: clamp(1.75rem, 1.2rem + 2.0vw, 3.15rem);
-  --text-manifesto: clamp(1.85rem, 1.15rem + 2.6vw, 3.85rem);
+  --text-hero: clamp(2.15rem, 1.3rem + 3.5vw, 4.65rem);
+  --text-h2: clamp(1.8rem, 1.2rem + 2.1vw, 3.25rem);
+  --text-manifesto: clamp(1.9rem, 1.2rem + 2.7vw, 3.95rem);
   --text-h3: clamp(1.18rem, 1.02rem + 0.45vw, 1.55rem);
   --text-monument: clamp(4.25rem, 18.5vw, 17.5rem);
-
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
-  background-color: var(--obsidian-950);
-  color: var(--ink-light-1);
+  background-color: var(--ruby-0);
+  color: var(--ink-dark-1);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.62;
@@ -75,13 +63,13 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--paper-mineral);
-  color: var(--ink-light-1);
+  background-color: var(--ruby-1);
+  color: var(--ink-dark-1);
   overflow-x: clip;
 }
 
 ::selection {
-  background-color: rgba(228, 190, 108, 0.34);
+  background-color: rgba(229, 190, 106, 0.34);
   color: inherit;
 }
 
@@ -93,7 +81,7 @@ body {
   padding: 0.75rem 1.25rem;
   border-radius: 9999px;
   background-color: var(--gold-bullion);
-  color: var(--obsidian-950);
+  color: var(--ruby-0);
   font-weight: 600;
   font-size: 0.875rem;
   text-decoration: none;
@@ -109,20 +97,20 @@ body {
   width: auto;
   height: auto;
   overflow: visible;
-  outline: 2px solid var(--ink-light-1);
+  outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--bronze-ink);
+  outline: 2px solid var(--gold-bright);
   outline-offset: 3px;
 }
 
-.surface-dark :focus-visible {
-  outline-color: var(--gold-bright);
+.surface-light :focus-visible {
+  outline-color: var(--ruby-accent);
 }
 
-/* Breathable, High-Clarity Typography Hierarchy (Zero Crushed Letters!) */
+/* Typography */
 .font-display {
   font-family: var(--font-display);
   font-feature-settings: 'liga' 1, 'kern' 1;
@@ -131,100 +119,180 @@ body {
 .font-data {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0em;
+  letter-spacing: 0;
+}
+
+.heading-hero,
+.heading-section,
+.heading-manifesto,
+.heading-card {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-wrap: balance;
 }
 
 .heading-hero {
-  font-family: var(--font-display);
   font-size: var(--text-hero);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
+  line-height: 1.07;
+  letter-spacing: -0.018em;
 }
 
 .heading-section {
-  font-family: var(--font-display);
   font-size: var(--text-h2);
-  font-weight: 500;
-  line-height: 1.14;
-  letter-spacing: -0.012em;
-  text-wrap: balance;
+  line-height: 1.13;
+  letter-spacing: -0.014em;
 }
 
 .heading-manifesto {
-  font-family: var(--font-display);
   font-size: var(--text-manifesto);
-  font-weight: 500;
   line-height: 1.16;
-  letter-spacing: -0.014em;
-  text-wrap: balance;
+  letter-spacing: -0.015em;
 }
 
 .heading-card {
-  font-family: var(--font-display);
   font-size: var(--text-h3);
-  font-weight: 500;
-  line-height: 1.3;
+  line-height: 1.28;
   letter-spacing: -0.005em;
-  text-wrap: balance;
 }
 
-/* ==========================================================================
-   ARCHITECTURAL SURFACES
-   ========================================================================== */
+/* 22K Liquid Bullion Gold Specular Sweep */
+@keyframes goldSpecularSweep {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
 
-.surface-dark {
-  background-color: var(--obsidian-950);
-  background-image: radial-gradient(
-    ellipse 65% 55% at 75% 25%,
-    rgba(110, 14, 30, 0.42),
-    transparent 74%
+.gold-foil-sweep {
+  background-image: linear-gradient(
+    110deg,
+    #f7dfa3 0%,
+    #e5be6a 22%,
+    #fffdf7 46%,
+    #b68432 64%,
+    #f7dfa3 84%,
+    #fff6da 100%
   );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldSpecularSweep 7.5s linear infinite;
+}
+
+.gold-foil-sweep:hover {
+  animation-duration: 3.4s;
+}
+
+/* Chapter Surfaces & Subtle Technical Assay Grid */
+.surface-ruby {
+  background-color: var(--ruby-1);
+  background-image:
+    radial-gradient(
+      ellipse 72% 62% at 74% 24%,
+      rgba(125, 17, 23, 0.5),
+      rgba(61, 9, 12, 0.25) 50%,
+      transparent 80%
+    ),
+    linear-gradient(180deg, #240406 0%, #140203 100%);
   color: var(--ink-dark-1);
 }
 
-.studio-card {
-  background-color: var(--paper-pure);
-  border: 1px solid var(--hairline-light);
-  box-shadow:
-    0 1px 2px rgba(29, 5, 9, 0.04),
-    0 18px 42px -18px rgba(48, 8, 15, 0.12);
-  transition:
-    border-color 200ms var(--ease-out),
-    box-shadow 220ms var(--ease-out);
+.surface-light {
+  color: var(--ink-light-1);
 }
 
-.studio-card:hover {
-  border-color: var(--hairline-strong);
-  box-shadow:
-    0 2px 4px rgba(29, 5, 9, 0.05),
-    0 26px 56px -20px rgba(48, 8, 15, 0.16);
+.assay-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(247, 223, 163, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(247, 223, 163, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
+/* Apple-Style Liquid Ruby & Alabaster Glass + Specular Conic Gold Rim */
+.aurum-glass {
+  --mx: 50%;
+  --my: 0%;
+  --rim-angle: 135deg;
+  position: relative;
+  isolation: isolate;
+}
+
+.aurum-glass-dark {
+  background: linear-gradient(160deg, rgba(59, 8, 11, 0.66) 0%, rgba(22, 3, 4, 0.78) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(247, 223, 163, 0.22),
+    inset 0 -1px 0 rgba(12, 1, 2, 0.55),
+    0 24px 60px -22px rgba(8, 0, 2, 0.78);
+}
+
+.aurum-glass-light {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92) 0%, rgba(251, 247, 246, 0.84) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 20px 50px -22px rgba(48, 8, 12, 0.14);
+}
+
+.aurum-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--rim-angle) at var(--mx) var(--my),
+    rgba(247, 223, 163, 0.62) 0deg,
+    rgba(247, 223, 163, 0.14) 75deg,
+    rgba(125, 17, 23, 0.28) 180deg,
+    rgba(247, 223, 163, 0.12) 285deg,
+    rgba(247, 223, 163, 0.62) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.aurum-glass-light::before {
+  background: conic-gradient(
+    from var(--rim-angle) at var(--mx) var(--my),
+    rgba(156, 108, 34, 0.45) 0deg,
+    rgba(209, 191, 188, 0.55) 95deg,
+    rgba(125, 17, 23, 0.24) 195deg,
+    rgba(209, 191, 188, 0.55) 290deg,
+    rgba(156, 108, 34, 0.45) 360deg
+  );
+}
+
+/* Double-Bezels */
 .bezel-light-outer {
   padding: 6px;
   border-radius: 1.75rem;
-  background-color: var(--paper-stone);
+  background-color: var(--paper-2);
   border: 1px solid var(--hairline-light);
-  box-shadow:
-    0 1px 2px rgba(29, 5, 9, 0.04),
-    0 24px 54px -22px rgba(48, 8, 15, 0.14);
+  box-shadow: 0 1px 2px rgba(26, 4, 5, 0.04), 0 24px 54px -22px rgba(48, 8, 12, 0.14);
 }
 
 .bezel-light-inner {
   border-radius: calc(1.75rem - 6px);
-  background-color: var(--paper-pure);
-  border: 1px solid rgba(29, 5, 9, 0.06);
+  background-color: var(--paper-0);
+  border: 1px solid rgba(26, 4, 5, 0.06);
 }
 
-/* Double-Bezel Luxury Modal Rim (Mobile-lean, Desktop-plush) */
 .modal-bezel-shell {
   padding: 4px;
   border-radius: 1.5rem;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 36px 80px -24px rgba(12, 2, 4, 0.74);
+  background: linear-gradient(145deg, rgba(247, 223, 163, 0.28), rgba(255, 255, 255, 0.1));
+  border: 1px solid rgba(247, 223, 163, 0.34);
+  box-shadow: 0 36px 84px -24px rgba(8, 0, 2, 0.85);
 }
 
 .modal-bezel-core {
@@ -239,58 +307,13 @@ body {
     padding: 6px;
     border-radius: 2rem;
   }
-
   .modal-bezel-core {
     border-radius: calc(2rem - 6px);
   }
 }
 
-.editorial-row {
-  transition: background-color 180ms var(--ease-out);
-}
-
-.editorial-row:hover {
-  background-color: var(--paper-mineral);
-}
-
-/* ==========================================================================
-   TACTILE BUTTONS
-   ========================================================================== */
-
-.btn-primary-gold {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.875rem;
-  min-height: 3.25rem;
-  padding: 0.375rem 0.45rem 0.375rem 1.45rem;
-  border-radius: 9999px;
-  background-color: var(--gold-bullion);
-  color: var(--obsidian-950);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.9375rem;
-  letter-spacing: -0.005em;
-  border: 1px solid rgba(247, 223, 158, 0.78);
-  box-shadow: 0 12px 30px -10px rgba(228, 190, 108, 0.46);
-  cursor: pointer;
-  text-decoration: none;
-  transition:
-    background-color 180ms var(--ease-out),
-    transform 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
-}
-
-.btn-primary-gold:hover {
-  background-color: var(--gold-bright);
-  transform: translateY(-1.5px);
-  box-shadow: 0 16px 36px -10px rgba(228, 190, 108, 0.65);
-}
-
-.btn-primary-gold:active {
-  transform: translateY(0) scale(0.985);
-}
-
+/* Brushed 22K Bullion & Ruby Satin Buttons */
+.btn-primary-gold,
 .btn-primary-dark {
   display: inline-flex;
   align-items: center;
@@ -299,44 +322,51 @@ body {
   min-height: 3.25rem;
   padding: 0.375rem 0.45rem 0.375rem 1.45rem;
   border-radius: 9999px;
-  background-color: #3a0710;
-  color: var(--paper-pure);
   font-family: var(--font-sans);
   font-weight: 600;
   font-size: 0.9375rem;
   letter-spacing: -0.005em;
-  border: 1px solid #590d1a;
-  box-shadow: 0 12px 28px -12px rgba(58, 7, 16, 0.44);
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color 180ms var(--ease-out),
-    transform 180ms var(--ease-out),
-    box-shadow 180ms var(--ease-out);
+    background-color 200ms var(--ease-expo),
+    transform 200ms var(--ease-expo),
+    box-shadow 200ms var(--ease-expo);
+}
+
+.btn-primary-gold {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.09) 0px,
+      rgba(255, 255, 255, 0) 2px,
+      rgba(156, 108, 34, 0.08) 4px
+    ),
+    linear-gradient(135deg, #f3d48c 0%, #e1b860 52%, #f7dfa3 100%);
+  color: var(--ruby-0);
+  border: 1px solid rgba(255, 246, 218, 0.82);
+  box-shadow: 0 12px 32px -10px rgba(229, 190, 106, 0.5);
+}
+
+.btn-primary-gold:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 18px 38px -10px rgba(247, 223, 163, 0.68);
+}
+
+.btn-primary-dark {
+  background-color: #430a0e;
+  color: var(--paper-0);
+  border: 1px solid #6b1117;
+  box-shadow: 0 12px 28px -12px rgba(67, 10, 14, 0.5);
 }
 
 .btn-primary-dark:hover {
-  background-color: #540b18;
+  background-color: #5e0f15;
   transform: translateY(-1.5px);
-  box-shadow: 0 16px 34px -12px rgba(58, 7, 16, 0.56);
+  box-shadow: 0 16px 34px -12px rgba(67, 10, 14, 0.64);
 }
 
-.btn-primary-dark:active {
-  transform: translateY(0) scale(0.985);
-}
-
-.btn-pill-badge-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 9999px;
-  background-color: var(--obsidian-950);
-  color: var(--gold-bright);
-  flex-shrink: 0;
-}
-
+.btn-pill-badge-dark,
 .btn-pill-badge-gold {
   display: inline-flex;
   align-items: center;
@@ -344,13 +374,21 @@ body {
   width: 2.35rem;
   height: 2.35rem;
   border-radius: 9999px;
-  background-color: var(--gold-bullion);
-  color: var(--obsidian-950);
   flex-shrink: 0;
 }
 
+.btn-pill-badge-dark {
+  background-color: var(--ruby-0);
+  color: var(--gold-bright);
+}
+
+.btn-pill-badge-gold {
+  background-color: var(--gold-bullion);
+  color: var(--ruby-0);
+}
+
 .btn-pill-icon {
-  transition: transform 180ms var(--ease-out);
+  transition: transform 200ms var(--ease-expo);
 }
 
 .btn-primary-gold:hover .btn-pill-icon,
@@ -358,63 +396,56 @@ body {
   transform: translate(2px, -2px);
 }
 
-.btn-ghost-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 3.25rem;
-  padding: 0.625rem 1.4rem;
-  border-radius: 9999px;
-  background-color: rgba(46, 6, 13, 0.78);
-  color: var(--ink-dark-1);
-  border: 1px solid rgba(247, 223, 158, 0.32);
-  font-weight: 500;
-  font-size: 0.9375rem;
-  cursor: pointer;
-  text-decoration: none;
-  transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out);
-}
-
-.btn-ghost-dark:hover {
-  background-color: var(--obsidian-850);
-  border-color: rgba(247, 223, 158, 0.72);
-}
-
+.btn-ghost-dark,
 .btn-ghost-light {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.875rem;
-  padding: 0.5rem 1.25rem;
   border-radius: 9999px;
-  background-color: var(--paper-pure);
-  color: var(--ink-light-1);
-  border: 1px solid var(--hairline-strong);
   font-weight: 500;
-  font-size: 0.875rem;
   cursor: pointer;
   text-decoration: none;
-  transition:
-    background-color 180ms var(--ease-out),
-    border-color 180ms var(--ease-out);
+  transition: background-color 200ms var(--ease-expo), border-color 200ms var(--ease-expo);
+}
+
+.btn-ghost-dark {
+  min-height: 3.25rem;
+  padding: 0.625rem 1.4rem;
+  background-color: rgba(59, 8, 11, 0.68);
+  backdrop-filter: blur(16px);
+  color: var(--ink-dark-1);
+  border: 1px solid rgba(247, 223, 163, 0.36);
+  font-size: 0.9375rem;
+}
+
+.btn-ghost-dark:hover {
+  background-color: rgba(89, 14, 19, 0.82);
+  border-color: rgba(247, 223, 163, 0.78);
+}
+
+.btn-ghost-light {
+  min-height: 2.875rem;
+  padding: 0.5rem 1.25rem;
+  background-color: var(--paper-0);
+  color: var(--ink-light-1);
+  border: 1px solid var(--hairline-strong);
+  font-size: 0.875rem;
 }
 
 .btn-ghost-light:hover {
-  background-color: var(--paper-mineral);
-  border-color: #4a0914;
+  background-color: var(--paper-1);
+  border-color: #590e13;
 }
 
+/* Range Slider & Native Dialog */
 .aurum-range-light {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 0.45rem;
   border-radius: 9999px;
-  background: var(--paper-stone);
+  background: var(--paper-2);
   border: 1px solid var(--hairline-light);
   cursor: pointer;
 }
@@ -425,10 +456,10 @@ body {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 9999px;
-  background: #3a0710;
-  border: 3px solid var(--paper-pure);
-  box-shadow: 0 0 0 1.5px #3a0710, 0 4px 12px rgba(58, 7, 16, 0.28);
-  transition: transform 160ms var(--ease-out);
+  background: #430a0e;
+  border: 3px solid var(--paper-0);
+  box-shadow: 0 0 0 1.5px #430a0e, 0 4px 12px rgba(67, 10, 14, 0.32);
+  transition: transform 160ms var(--ease-expo);
 }
 
 .aurum-range-light::-webkit-slider-thumb:hover {
@@ -439,18 +470,22 @@ body {
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 9999px;
-  background: #3a0710;
-  border: 3px solid var(--paper-pure);
-  box-shadow: 0 0 0 1.5px #3a0710, 0 4px 12px rgba(58, 7, 16, 0.28);
+  background: #430a0e;
+  border: 3px solid var(--paper-0);
+  box-shadow: 0 0 0 1.5px #430a0e, 0 4px 12px rgba(67, 10, 14, 0.32);
 }
 
 dialog.aurum-dialog::backdrop {
-  background-color: rgba(24, 3, 7, 0.78);
-  backdrop-filter: blur(8px);
+  background-color: rgba(18, 2, 3, 0.82);
+  backdrop-filter: blur(10px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .gold-foil-sweep {
+    animation: none;
+    background-position: 50% 50%;
   }
 }
