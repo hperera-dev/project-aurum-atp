@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:local_auth/local_auth.dart';
+
 import '../../core/theme/app_colors.dart';
+import '../../core/services/biometric_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -15,15 +18,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _hidePassword = true;
 
+  // Biometric authentication service
+  final BiometricService _biometricService = BiometricService();
+
+  bool _isAuthenticating = false;
+
   // Display temporary messages
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.burgundy,
-        ),
+        SnackBar(content: Text(message), backgroundColor: AppColors.burgundy),
       );
   }
 
@@ -32,9 +37,75 @@ class _LoginScreenState extends State<LoginScreen> {
     FocusScope.of(context).unfocus();
 
     if (_formKey.currentState!.validate()) {
-      _showMessage(
-        'Form checks passed. Authentication coming soon.',
-      );
+      _showMessage('Form checks passed. Authentication coming soon.');
+    }
+  }
+
+  // Handle biometric authentication
+  Future<void> _handleBiometricLogin() async {
+    // Prevent multiple authentication requests
+    if (_isAuthenticating) return;
+
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isAuthenticating = true;
+    });
+
+    try {
+      // Check whether the device supports biometrics
+      final bool isAvailable = await _biometricService.isBiometricAvailable();
+
+      if (!mounted) return;
+
+      if (!isAvailable) {
+        _showMessage('Biometric authentication is unavailable on this device.');
+        return;
+      }
+
+      // Check whether biometrics are registered
+      final bool isEnrolled = await _biometricService.hasEnrolledBiometrics();
+
+      if (!mounted) return;
+
+      if (!isEnrolled) {
+        _showMessage('Please register a fingerprint in your device settings.');
+        return;
+      }
+
+      // Request biometric verification
+      final bool authenticated = await _biometricService.authenticate();
+
+      if (!mounted) return;
+
+      if (authenticated) {
+        _showMessage('Biometric verification successful!');
+
+        // Connect to an authenticated vault session later
+      } else {
+        _showMessage('Biometric verification was unsuccessful.');
+      }
+    } on LocalAuthException catch (e) {
+      if (!mounted) return;
+
+      // Silently close when the user cancels
+      if (e.code == LocalAuthExceptionCode.userCanceled) {
+        return;
+      }
+
+      // Display friendly message for other biometric errors
+      _showMessage('Unable to verify your fingerprint. Please try again.');
+    } catch (e) {
+      if (!mounted) return;
+
+      _showMessage('Unable to verify your identity. Please try again.');
+    } finally {
+      // Restore the fingerprint button
+      if (mounted) {
+        setState(() {
+          _isAuthenticating = false;
+        });
+      }
     }
   }
 
@@ -46,10 +117,10 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Scaffold(
         backgroundColor: AppColors.ivory,
 
-        // Allow the photograph to extend behind the app bar
+        // Extend background behind the app bar
         extendBodyBehindAppBar: true,
 
-        // Fixed back button below the status bar
+        // Fixed back button
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -80,14 +151,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
         // Scrollable screen content
         body: SingleChildScrollView(
-          keyboardDismissBehavior:
-              ScrollViewKeyboardDismissBehavior.onDrag,
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
 
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
 
             children: [
-
               // Jewellery header
               SizedBox(
                 height: (MediaQuery.sizeOf(context).width * 0.65)
@@ -98,8 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   fit: StackFit.expand,
 
                   children: [
-
-                    // Background image
+                    // Background photograph
                     Image.asset(
                       'assets/images/login_header.png',
                       fit: BoxFit.cover,
@@ -107,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       filterQuality: FilterQuality.high,
                     ),
 
-                    // Dark overlay
+                    // Dark gradient overlay
                     const DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -137,7 +205,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
 
-                    // Rounded top corners of login form
+                    // Rounded top corners
                     const Align(
                       alignment: Alignment.bottomCenter,
 
@@ -150,10 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
 
-                        child: SizedBox(
-                          height: 26,
-                          width: double.infinity,
-                        ),
+                        child: SizedBox(height: 26, width: double.infinity),
                       ),
                     ),
                   ],
@@ -165,22 +230,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 top: false,
 
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    24,
-                    14,
-                    24,
-                    24,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
 
                   child: Form(
                     key: _formKey,
 
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
 
                       children: [
-
                         // Welcome heading
                         Text(
                           'Welcome back',
@@ -223,15 +281,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                         // Email input field
                         TextFormField(
-                          keyboardType:
-                              TextInputType.emailAddress,
+                          keyboardType: TextInputType.emailAddress,
 
                           textInputAction: TextInputAction.next,
                           autocorrect: false,
 
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                          ),
+                          style: GoogleFonts.dmSans(fontSize: 16),
 
                           decoration: InputDecoration(
                             hintText: 'Enter your email',
@@ -248,20 +303,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             filled: true,
                             fillColor: AppColors.white,
 
-                            contentPadding:
-                                const EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               vertical: 18,
                               horizontal: 16,
                             ),
 
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
                             ),
 
                             enabledBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
 
                               borderSide: const BorderSide(
                                 color: Color(0xFFB8ACAE),
@@ -269,8 +321,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
 
                             focusedBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
 
                               borderSide: const BorderSide(
                                 color: AppColors.burgundy,
@@ -323,9 +374,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             _handleLogin();
                           },
 
-                          style: GoogleFonts.dmSans(
-                            fontSize: 16,
-                          ),
+                          style: GoogleFonts.dmSans(fontSize: 16),
 
                           decoration: InputDecoration(
                             hintText: 'Enter your password',
@@ -339,7 +388,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               color: AppColors.textSecondary,
                             ),
 
-                            // Show or hide password
+                            // Password visibility toggle
                             suffixIcon: IconButton(
                               tooltip: _hidePassword
                                   ? 'Show password'
@@ -363,20 +412,17 @@ class _LoginScreenState extends State<LoginScreen> {
                             filled: true,
                             fillColor: AppColors.white,
 
-                            contentPadding:
-                                const EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               vertical: 18,
                               horizontal: 16,
                             ),
 
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
                             ),
 
                             enabledBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
 
                               borderSide: const BorderSide(
                                 color: Color(0xFFB8ACAE),
@@ -384,8 +430,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
 
                             focusedBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(12),
 
                               borderSide: const BorderSide(
                                 color: AppColors.burgundy,
@@ -404,15 +449,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
 
-                        // Forgot password button
+                        // Forgot password
                         Align(
                           alignment: Alignment.centerRight,
 
                           child: TextButton(
                             onPressed: () {
-                              _showMessage(
-                                'Password reset coming soon.',
-                              );
+                              _showMessage('Password reset coming soon.');
                             },
 
                             child: Text(
@@ -437,8 +480,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _handleLogin,
 
                             style: ElevatedButton.styleFrom(
-                              backgroundColor:
-                                  AppColors.burgundy,
+                              backgroundColor: AppColors.burgundy,
 
                               foregroundColor: AppColors.ivory,
                               elevation: 0,
@@ -464,14 +506,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         Row(
                           children: [
                             const Expanded(
-                              child: Divider(
-                                color: Color(0xFFB8ACAE),
-                              ),
+                              child: Divider(color: Color(0xFFB8ACAE)),
                             ),
 
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 18,
                               ),
 
@@ -486,31 +525,39 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
 
                             const Expanded(
-                              child: Divider(
-                                color: Color(0xFFB8ACAE),
-                              ),
+                              child: Divider(color: Color(0xFFB8ACAE)),
                             ),
                           ],
                         ),
 
                         const SizedBox(height: 18),
 
-                        // Fingerprint login
+                        // Biometric fingerprint authentication
                         TextButton.icon(
-                          onPressed: () {
-                            _showMessage(
-                              'Fingerprint unlock coming soon.',
-                            );
-                          },
+                          onPressed: _isAuthenticating
+                              ? null
+                              : _handleBiometricLogin,
 
-                          icon: const Icon(
-                            Icons.fingerprint_rounded,
-                            size: 36,
-                            color: AppColors.burgundy,
-                          ),
+                          icon: _isAuthenticating
+                              ? const SizedBox(
+                                  width: 28,
+                                  height: 28,
+
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: AppColors.burgundy,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.fingerprint_rounded,
+                                  size: 36,
+                                  color: AppColors.burgundy,
+                                ),
 
                           label: Text(
-                            'Unlock with fingerprint',
+                            _isAuthenticating
+                                ? 'Verifying identity...'
+                                : 'Unlock with fingerprint',
 
                             style: GoogleFonts.dmSans(
                               fontSize: 17,
@@ -525,8 +572,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Create Account
                         Wrap(
                           alignment: WrapAlignment.center,
-                          crossAxisAlignment:
-                              WrapCrossAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
 
                           children: [
                             Text(
@@ -540,9 +586,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             TextButton(
                               onPressed: () {
-                                _showMessage(
-                                  'Registration coming soon.',
-                                );
+                                _showMessage('Registration coming soon.');
                               },
 
                               child: Text(
@@ -556,6 +600,64 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ],
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        // Zero-Home-Address Privacy Banner
+                        Container(
+                          padding: const EdgeInsets.all(14),
+
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF9EDED),
+
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                            children: [
+                              // Privacy shield
+                              const Icon(
+                                Icons.shield_outlined,
+                                color: AppColors.burgundy,
+                                size: 22,
+                              ),
+
+                              const SizedBox(width: 12),
+
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                                  children: [
+                                    Text(
+                                      'Your privacy matters',
+
+                                      style: GoogleFonts.dmSans(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.burgundy,
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 4),
+
+                                    Text(
+                                      'AURUM never asks for or stores your home address.',
+
+                                      style: GoogleFonts.dmSans(
+                                        fontSize: 14,
+                                        height: 1.4,
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
