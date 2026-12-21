@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../core/theme/app_colors.dart';
+import '../features/vault/screens/vault_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -12,7 +14,7 @@ class _MainNavigationState extends State<MainNavigation> {
   int _selectedIndex = 0;
 
   final List<Widget> _screens = const [
-    Center(child: Text('My Gold Vault')),
+    VaultScreen(),
     Center(child: Text('Gold Rates & News')),
     Center(child: Text('My Activity')),
     Center(child: Text('My Profile')),
