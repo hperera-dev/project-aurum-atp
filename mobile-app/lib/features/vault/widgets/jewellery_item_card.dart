@@ -1,264 +1,90 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-
 import '../../../core/theme/app_colors.dart';
 import '../models/jewellery_item.dart';
 
-class JewelleryItemCard extends StatelessWidget {
-  final JewelleryItem item;
-  final VoidCallback? onTap;
+String retailerLabel(String name) => switch (name) {
+  'Vogue Jewellers Pvt Ltd' => 'Vogue',
+  'Raja Jewellers' => 'Raja',
+  _ => name,
+};
 
+class JewelleryItemCard extends StatelessWidget {
   const JewelleryItemCard({
-    super.key,
-    required this.item,
-    this.onTap,
+    super.key, required this.item, this.onTap, this.listMode = false,
+    this.isDemo = false,
   });
 
-  // Convert gold fineness into karat display.
-  String get _goldPurity {
-    switch (item.fineness) {
-      case 999:
-        return '24K';
-      case 916:
-        return '22K';
-      case 875:
-        return '21K';
-      case 750:
-        return '18K';
-      case 585:
-        return '14K';
-      default:
-        return '${item.fineness}‰';
-    }
-  }
+  final JewelleryItem item;
+  final VoidCallback? onTap;
+  final bool listMode;
+  final bool isDemo;
 
-  // Temporary icons until jewellery photos are available.
-  IconData get _categoryIcon {
-    switch (item.category.toLowerCase()) {
-      case 'bangle':
-        return Icons.radio_button_unchecked;
-      case 'necklace':
-        return Icons.diamond_outlined;
-      case 'ring':
-        return Icons.circle_outlined;
-      case 'earrings':
-        return Icons.auto_awesome_outlined;
-      default:
-        return Icons.diamond_outlined;
+  Widget _photo() {
+    const fallback = ColoredBox(
+      color: AppColors.burgundy,
+      child: Center(child: Icon(Icons.diamond_outlined, color: AppColors.ivory)),
+    );
+    final url = item.studioPhotoUrl;
+    if (url != null && url.isNotEmpty) {
+      return Image.network(url, fit: BoxFit.cover, cacheWidth: 540,
+          errorBuilder: (context, error, stack) => fallback);
     }
+    final key = item.category.toLowerCase();
+    if (isDemo && const {'ring', 'earrings', 'necklace', 'bangle'}.contains(key)) {
+      return Image.asset('assets/images/vault_$key.webp', fit: BoxFit.cover);
+    }
+    return fallback;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: AppColors.softBlush.withValues(alpha: 0.5),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.midnightBlack.withValues(
-              alpha: 0.05,
-            ),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Jewellery image
-                _buildJewelleryImage(),
-
+    final purity = switch (item.fineness) {
+      916 => '22K', 999 => '24K', 750 => '18K', 585 => '14K',
+      _ => '${item.fineness}‰',
+    };
+    final shop = retailerLabel(item.issuerOrgName);
+    final name = Text(item.category, maxLines: 1, overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600,
+        color: listMode ? AppColors.burgundy : Colors.white));
+    final detail = Text('$shop • $purity', maxLines: 1, overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 13, color: listMode ? AppColors.textPrimary : AppColors.ivory));
+    return Material(
+      borderRadius: BorderRadius.circular(18),
+      color: listMode ? Colors.white : AppColors.deepBurgundy,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: listMode
+            ? Row(children: [
+                SizedBox.square(dimension: 98, child: _photo()),
                 const SizedBox(width: 14),
-
-                // Jewellery information
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.category,
-                        style: GoogleFonts.cormorantGaramond(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.burgundy,
-                        ),
-                      ),
-
-                      const SizedBox(height: 3),
-
-                      Text(
-                        item.issuerOrgName,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-
-                      const SizedBox(height: 2),
-
-                      Text(
-                        item.issuerBranchName,
-                        style: GoogleFonts.dmSans(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      // Gold purity and weight
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 6,
-                        children: [
-                          _buildDetailChip(_goldPurity),
-                          _buildDetailChip(
-                            '${item.netGoldWeightG} g',
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      // Verification badge
-                      _buildVerificationBadge(),
-                    ],
-                  ),
-                ),
-
-                if (onTap != null) ...[
-                  const SizedBox(width: 6),
-
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.burgundy,
-                    size: 24,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+                Expanded(child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    name, detail, const SizedBox(height: 4),
+                    Text('${item.netGoldWeightG} g net'),
+                  ],
+                )),
+                const Icon(Icons.chevron_right, color: AppColors.burgundy),
+                const SizedBox(width: 8),
+              ])
+            : Stack(fit: StackFit.expand, children: [
+                _photo(),
+                const DecoratedBox(decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter, stops: [0.42, 0.78, 1],
+                    colors: [Colors.transparent, Color(0xAA230811), Color(0xF51D040A)]),
+                )),
+                if (onTap != null)
+                  const Positioned(top: 8, right: 8, child: CircleAvatar(
+                    radius: 15, backgroundColor: Color(0x99350B11),
+                    child: Icon(Icons.north_east, color: Color(0xFFFFDF9A), size: 18),
+                  )),
+                Positioned(left: 12, right: 8, bottom: 12,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [name, detail])),
+              ]),
       ),
-    );
-  }
-
-  Widget _buildJewelleryImage() {
-    final imageUrl = item.studioPhotoUrl;
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        width: 82,
-        height: 100,
-        child: imageUrl != null && imageUrl.isNotEmpty
-            ? Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return _buildPlaceholder();
-                },
-              )
-            : _buildPlaceholder(),
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFFFFF7EC),
-            Color(0xFFF3E2CF),
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          _categoryIcon,
-          size: 38,
-          color: const Color(0xFFA77B36),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDetailChip(String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 5,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.ivory,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: AppColors.softBlush.withValues(alpha: 0.6),
-        ),
-      ),
-      child: Text(
-        text,
-        style: GoogleFonts.dmSans(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: AppColors.burgundy,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildVerificationBadge() {
-    final isVerified = item.isRetailerVerified;
-
-    final badgeColor = isVerified
-        ? const Color(0xFF246344)
-        : AppColors.textSecondary;
-
-    return Row(
-      children: [
-        Icon(
-          isVerified
-              ? Icons.verified_outlined
-              : Icons.person_outline,
-          size: 16,
-          color: badgeColor,
-        ),
-
-        const SizedBox(width: 5),
-
-        Flexible(
-          child: Text(
-            isVerified
-                ? 'Retailer verified'
-                : item.provenanceType == 'OWNER_REPORTED'
-                    ? 'Owner reported'
-                    : 'Verification unavailable',
-            style: GoogleFonts.dmSans(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: badgeColor,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
