@@ -3,13 +3,14 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from uuid import UUID
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 import pytest
+from pydantic import ValidationError
 
 from app.repositories.items_repository import InMemoryItemsRepository
 from app.routers.items import ItemsPrincipal, get_items_service, get_principal, router
-from app.schemas.items import RegistrationRequest
+from app.schemas.items import BlindStockItem, RegistrationRequest
 from app.services.items_service import ItemsService
 
 ITEMS = "/api/v1/items"
@@ -260,3 +261,29 @@ def test_openapi_only_contract_routes(setup):
     assert any(p["name"] == "Idempotency-Key" and p["required"] for p in params)
     assert "application/problem+json" in paths[ITEMS]["post"]["responses"]["422"]["content"]
     assert "application/problem+json" in paths[SHOP]["get"]["responses"]["403"]["content"]
+
+
+@pytest.mark.parametrize("status,code", [(401, "AUTHENTICATION_REQUIRED"), (403, "ACCESS_DENIED")])
+def test_shared_auth_http_exception_is_problem_json(setup, status, code):
+    client, _ = setup
+
+    def shared_auth():
+        raise HTTPException(status, "private downstream diagnostic",
+                            headers={"WWW-Authenticate": "Bearer"} if status == 401 else None)
+
+    client.app.dependency_overrides[get_principal] = shared_auth
+    response = client.get(SHOP)
+    problem(response, status, code)
+    assert "private downstream diagnostic" not in response.text
+    if status == 401:
+        assert response.headers["www-authenticate"] == "Bearer"
+
+
+def test_stored_weights_canonicalized_without_silent_rounding(setup):
+    client, _ = setup
+    assert post(client).status_code == 201
+    item = client.get(SHOP).json()["items"][0]
+    valid = BlindStockItem.model_validate({**item, "gross_weight_g": Decimal("15")})
+    assert valid.model_dump(mode="json")["gross_weight_g"] == "15.000"
+    with pytest.raises(ValidationError):
+        BlindStockItem.model_validate({**item, "gross_weight_g": Decimal("15.0001")})

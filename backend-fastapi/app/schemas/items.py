@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import (
     AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field,
-    StrictInt, WithJsonSchema, field_serializer,
+    StrictInt, WithJsonSchema, field_serializer, field_validator,
 )
 
 
@@ -77,6 +77,13 @@ class BlindStockItem(BaseModel):
     net_gold_weight_g: Decimal
     status: ItemStatus
     created_at: AwareDatetime
+
+    @field_validator("gross_weight_g", "net_gold_weight_g")
+    @classmethod
+    def reject_precision_loss(cls, value: Decimal) -> Decimal:
+        if not value.is_finite() or Decimal(format(value, ".3f")) != value:
+            raise ValueError("Stored weight exceeds three-decimal precision")
+        return value
 
     @field_serializer("gross_weight_g", "net_gold_weight_g")
     def serialize_weight(self, value: Decimal) -> str:

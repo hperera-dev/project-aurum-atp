@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Header, Query, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.exceptions import RequestValidationError, ResponseValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
@@ -73,6 +73,24 @@ class _ItemsRoute(APIRoute):
                 response = await handle(request)
             except Problem as problem:
                 return _problem_response(problem)
+            except HTTPException as exc:
+                # Shared auth/storage dependencies may use ordinary FastAPI
+                # HTTPException. Preserve the route's problem contract without
+                # exposing arbitrary downstream exception detail.
+                codes = {
+                    401: ("AUTHENTICATION_REQUIRED", "Authentication required"),
+                    403: ("ACCESS_DENIED", "Access denied"),
+                    404: ("NOT_FOUND", "Resource not found"),
+                    409: ("CONFLICT", "Conflict"),
+                    422: ("INVALID_REQUEST", "Invalid request"),
+                    503: ("ITEMS_UNAVAILABLE", "Items unavailable"),
+                }
+                code, title = codes.get(exc.status_code, ("REQUEST_FAILED", "Request failed"))
+                headers = {name: value for name, value in (exc.headers or {}).items()
+                           if name.lower() in {"www-authenticate", "retry-after"}}
+                return _problem_response(Problem(
+                    exc.status_code, code, title, title + ".", headers,
+                ))
             except RequestValidationError:
                 return _problem_response(Problem(
                     422, "INVALID_REQUEST", "Invalid request",
