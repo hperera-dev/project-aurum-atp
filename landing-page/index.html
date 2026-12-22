@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AURUM: a digital passport for gold jewellery</title>
+<meta name="claude:search" content="Marketing website for AURUM, a private digital passport for gold jewellery in Sri Lanka. A 3D gold bangle loses its paper tag as you scroll, a receipt fades with a slider, and a privacy switch shows who can see a record. Includes app screens, team, questions and a waitlist form in ruby and gold.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AURUM gives every piece of gold jewellery a private digital passport: its weight, purity, invoice and history, safe on your phone long after the receipt fades.">
+<meta name="theme-color" content="#5b0e17">
+<link rel="canonical" href="https://project-aurum.netlify.app/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://project-aurum.netlify.app/">
+<meta property="og:title" content="Your gold outlives its receipt."><meta property="og:description" content="AURUM gives every piece of gold jewellery a private digital passport: its weight, purity, invoice and history, safe on your phone long after the receipt fades.">
+<meta property="og:image" content="https://project-aurum.netlify.app/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A gold and ruby bangle beside the words: Your gold outlives its receipt">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png"><link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header id="bar"><div class="wrap">
+  <a class="logo" href="#top"><img src="img/logo.webp" alt="" width="280" height="216">AURUM</a>
+  <button id="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="#problem">The problem</a><a href="#how">How it works</a><a href="#privacy">Privacy</a><a href="#jewellers">For jewellers</a><a href="#team">Team</a></nav>
+  <a class="btn" href="#join">Join the waitlist</a>
+</div></header>
+
+<main id="main">
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="stage">
+    <canvas id="bangle" role="img" aria-label="A gold bangle set with rubies, with a paper shop tag tied to it. Drag to turn it."></canvas>
+    <img class="poster" src="img/poster.webp" alt="" width="1600" height="900">
+    <div class="scrim"></div>
+    <div class="beat"><div class="wrap"><div>
+      <h1>Your gold outlives its receipt.</h1>
+      <p>AURUM gives every piece of jewellery a private digital passport. Its weight, purity, invoice and history stay with you for as long as the gold does.</p>
+      <div class="row"><a class="btn" href="#join">Join the waitlist</a><a class="text" href="#how">See how it works</a></div>
+    </div></div></div>
+    <div class="beat"><div class="wrap"><div>
+      <h2>At the counter, the tag is cut.</h2>
+      <p>Until that moment the shop can trace every gram. Afterwards, a slip of paper is all that links you to what you bought.</p>
+    </div></div></div>
+    <div class="beat"><div class="wrap"><div>
+      <h2>AURUM leaves a mark that lasts.</h2>
+      <p>An optional 2 mm laser code opens the piece’s digital passport. It holds a random ID and nothing about you. No room for a code? Photos and weight can identify the piece instead.</p>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="band rose light" id="problem"><div class="wrap">
+  <div class="head"><h2>Drag through the years and watch the proof disappear.</h2><p>Receipts printed on thermal paper don’t like Sri Lanka’s heat and humidity. The ink may not stay readable for ten years.</p></div>
+  <div class="years"><output id="yr" for="age">Day one</output><input id="age" type="range" min="0" max="15" step="0.1" value="0" aria-label="Years since purchase"><p class="quiet">Illustration with a sample purchase. How quickly a receipt fades depends on the paper and how it is stored.</p></div>
+  <div class="fade">
+    <div class="receipt" id="receipt"><div style="--k:1"><h3>Paper receipt</h3><p>Serendib Jewellers, Colombo 03</p></div>
+      <dl class="rows" style="opacity:1"><div style="opacity:max(.03,calc(1 - var(--y)*1.5))"><dt>Date</dt><dd>12 Jan 2025</dd></div><div style="opacity:max(.03,calc(1 - var(--y)*1.15))"><dt>Item</dt><dd>Solitaire ring</dd></div><div style="opacity:max(.03,calc(1 - var(--y)*1.75))"><dt>Purity</dt><dd>18K (750)</dd></div><div style="opacity:max(.03,calc(1 - var(--y)*1.3))"><dt>Gross weight</dt><dd>4.80 g</dd></div><div style="opacity:max(.03,calc(1 - var(--y)*1.6))"><dt>Net gold</dt><dd>4.20 g</dd></div><div style="opacity:max(.03,calc(1 - var(--y)*1.25))"><dt>Invoice</dt><dd>SJ-2025-0108</dd></div></dl></div>
+    <div class="pass"><h3>AURUM passport</h3><p>Serendib Jewellers, Colombo 03</p>
+      <dl class="rows"><div><dt>Date</dt><dd>12 Jan 2025</dd></div><div><dt>Item</dt><dd>Solitaire ring</dd></div><div><dt>Purity</dt><dd>18K (750)</dd></div><div><dt>Gross weight</dt><dd>4.80 g</dd></div><div><dt>Net gold</dt><dd>4.20 g</dd></div><div><dt>Invoice</dt><dd>SJ-2025-0108</dd></div></dl></div>
+  </div>
+  <ul class="costs">
+    <li><b>Rs. 15,000 to 30,000</b><p>is often taken off a trade-in when the shop can’t confirm the exact net gold weight.</p></li>
+    <li><b>0.25 g</b><p>shaved off during a repair is worth thousands of rupees, and goes unnoticed without a before-and-after weight.</p></li>
+    <li><b>Identical twins</b><p>A 916 stamp shows purity. It can’t tell your bangle from hundreds of others made the same way.</p></li>
+  </ul>
+</div></section>
+
+<section class="band light" id="how"><div class="wrap">
+  <div class="head"><h2>From the shop counter to your phone in four steps</h2></div>
+  <div class="steps">
+    <ol><li><img class="wide" src="img/portal-register.webp" alt="Partner portal screen: registering a ring with its purity, weights and photograph" loading="lazy"><h3>The shop registers the piece</h3><p>Before it goes on display, the jeweller records its purity, gross weight, net gold weight and photographs. The piece gets one permanent AURUM ID.</p></li><li><img class="" src="img/app-pin.webp" alt="App screen: entering the four-digit counter PIN to accept a purchase" loading="lazy"><h3>You accept it at the counter</h3><p>You check the details on your phone, then type the four-digit PIN shown on the shop’s screen and confirm with your fingerprint or face. Nothing enters your vault without your approval.</p></li><li><img class="" src="img/app-passport.webp" alt="App screen: the jewellery passport of a solitaire ring, with gross and net weight, purity, timeline and invoice" loading="lazy"><h3>It lives in your vault</h3><p>Weights, purity, original invoice and history sit together, beside pieces from other partner shops and heirlooms you add yourself.</p></li><li><img class="" src="img/app-pass.webp" alt="App screen: a counter pass code for one ring that expires in 14 minutes 59 seconds" loading="lazy"><h3>You prove it when you need to</h3><p>Selling, repairing or claiming on a warranty? Show a counter pass for that one piece. It expires after 15 minutes, and the rest of your vault stays closed.</p></li></ol>
+    <div class="show" aria-hidden="true"><img class="wide now" src="img/portal-register.webp" alt="" loading="lazy"><img class="" src="img/app-pin.webp" alt="" loading="lazy"><img class="" src="img/app-passport.webp" alt="" loading="lazy"><img class="" src="img/app-pass.webp" alt="" loading="lazy"></div>
+  </div>
+  <p class="quiet">Screens are from our <a href="https://www.figma.com/proto/vjLyAA8w5VgiOJOPc7ibog/AURUM-Final?node-id=95-980&amp;page-id=95%3A769&amp;starting-point-node-id=95%3A980&amp;scaling=min-zoom">clickable prototype</a> and use sample data.</p>
+</div></section>
+
+<section class="band dark" id="privacy"><div class="wrap">
+  <div class="head"><h2>One record. See who can open it.</h2><p>A list of who owns gold is dangerous in the wrong hands. Choose a person to see exactly what AURUM shows them.</p></div>
+  <div class="see">
+    <div><div class="who" role="group" aria-label="View the record as">
+      <button type="button" aria-pressed="true">You</button><button type="button" aria-pressed="false">The shop that sold it</button><button type="button" aria-pressed="false">Another shop</button><button type="button" aria-pressed="false">AURUM staff</button></div>
+      <p class="why" id="why" aria-live="polite">Everything, once you unlock the app with your fingerprint, face or PIN.</p></div>
+    <div class="sheet light"><div class="top"><div><h3>Solitaire ring</h3><p>AUR-0842-6190, sample record</p></div></div>
+      <dl id="rec"><div><dt>Photos, weights and purity</dt><dd><span>4.80 g gross, 4.20 g net, 18K</span></dd></div><div><dt>Service and ownership history</dt><dd><span>3 events since 2025</span></dd></div><div><dt>Original invoice and price</dt><dd><span>SJ-2025-0108.pdf</span></dd></div><div><dt>Your name and mobile</dt><dd><span>Nadeesha, +94 ·· ··· 4821</span></dd></div><div><dt>Your private notes</dt><dd><span>Anniversary gift, green pouch</span></dd></div><div><dt>Pieces from other shops</dt><dd><span>2 more in the vault</span></dd></div><div><dt>Your home address</dt><dd>Never collected</dd></div></dl></div>
+  </div>
+</div></section>
+
+<section class="band rose light" id="features"><div class="wrap top2">
+  <div class="head"><h2>For everything that happens after you buy it</h2></div>
+  <div class="arrows"><button type="button" id="prev" aria-label="Previous screens"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Next screens"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  <ul class="reel" id="reel" tabindex="0" aria-label="App features"><li><div class="phone"><img src="img/app-gift.webp" alt="App screen: gift and transfer form" width="440" height="956" loading="lazy"></div><h3>Give it properly</h3><p>Transfer a piece to someone you love. Your fingerprint, a texted code and a 24-hour hold you can cancel protect the handover.</p></li><li><div class="phone"><img src="img/app-melt.webp" alt="App screen: melt and redesign authorisation" width="440" height="956" loading="lazy"></div><h3>Melt it, keep the story</h3><p>When old bangles become a new necklace, the new passport links back to the gold it came from.</p></li><li><div class="phone"><img src="img/app-missing.webp" alt="App screen: reporting a piece missing" width="440" height="956" loading="lazy"></div><h3>Act fast if it’s stolen</h3><p>Freeze the piece in seconds. With a police reference, partner shops are alerted if someone brings it to a counter.</p></li><li><div class="phone"><img src="img/app-history.webp" alt="App screen: the history of a ring from parent gold to purchase" width="440" height="956" loading="lazy"></div><h3>See every chapter</h3><p>Purchases, repairs, weight checks and transfers are logged in order, so nothing about the piece goes unexplained.</p></li><li><div class="phone"><img src="img/app-rates.webp" alt="App screen: daily gold reference rates and articles" width="440" height="956" loading="lazy"></div><h3>Know what it’s worth</h3><p>See the metal value of your net gold, worked out from the rates the Central Bank of Sri Lanka publishes.</p></li><li><div class="phone"><img src="img/app-assistant.webp" alt="App screen: the hallmark assistant explaining 916" width="440" height="956" loading="lazy"></div><h3>Ask in your language</h3><p>What does 916 mean? The assistant answers in English, <span lang="si">සිංහල</span> or <span lang="ta">தமிழ்</span>. It never sees your vault and never gives investment advice.</p></li></ul>
+</section>
+
+<section class="band shops" id="jewellers"><div class="wrap">
+  <div><div class="head"><h2>For jewellers: fewer disputes, and customers who stay yours</h2></div>
+  <ul><li><h3>Fits the system you have</h3><p>Bring stock in by API or CSV, or let AURUM pick up invoices from your print folder. No ERP? Register pieces directly.</p></li>
+  <li><h3>Settles weight questions</h3><p>The original net gold weight, and the weight before and after every service, are on record.</p></li>
+  <li><h3>Catches warranty swaps</h3><p>Check the piece on the counter against its code, photographs and weight.</p></li>
+  <li><h3>Keeps rivals out</h3><p>Each shop’s records are separated inside the database. No competitor can browse your customers.</p></li></ul></div>
+  <img class="portal" src="img/portal-sell.webp" alt="Partner portal screen: scanning two items and handing them over to a customer with a PIN" width="1440" height="1024" loading="lazy">
+</div></section>
+
+<section class="band light"><div class="wrap">
+  <div class="head"><h2>What today’s records can’t do</h2></div>
+  <table><thead><tr><th scope="col"></th><th scope="col">Paper receipt</th><th scope="col">Hallmark ID (India’s HUID)</th><th scope="col">Shop software</th><th scope="col">AURUM</th></tr></thead>
+  <tbody><tr><th scope="row">Knows the exact piece after the tag is cut</th><td data-l="Paper receipt">No</td><td data-l="Hallmark ID">Only if laser marked</td><td data-l="Shop software">No</td><td data-l="AURUM">Yes, by code or by photo and weight</td></tr><tr><th scope="row">Holds pieces from different shops</th><td data-l="Paper receipt">No</td><td data-l="Hallmark ID">Look-up only</td><td data-l="Shop software">Its own stock only</td><td data-l="AURUM">Yes, plus your heirlooms</td></tr><tr><th scope="row">Keeps repair and weight history</th><td data-l="Paper receipt">No</td><td data-l="Hallmark ID">Assay weight only</td><td data-l="Shop software">Inside that shop</td><td data-l="AURUM">Yes, and you can see it</td></tr><tr><th scope="row">Follows gifts and melted gold</th><td data-l="Paper receipt">No</td><td data-l="Hallmark ID">Trade transfers only</td><td data-l="Shop software">Melting, internally</td><td data-l="AURUM">Yes, both</td></tr><tr><th scope="row">Warns shops about stolen pieces</th><td data-l="Paper receipt">No</td><td data-l="Hallmark ID">No</td><td data-l="Shop software">No</td><td data-l="AURUM">Yes, at partner counters</td></tr></tbody></table>
+</div></section>
+
+<section class="band rose light" id="questions"><div class="wrap faq">
+  <h2>Questions people ask us</h2>
+  <div><details open><summary>Can another jewellery shop see what I own?</summary><p>No. Each shop can only reach the records it issued. A different shop sees one piece, for 15 minutes, only after you give it a single-use code. Even then it can’t see your invoice or what you paid.</p></details><details><summary>Does my jewellery need a laser mark?</summary><p>No. The 2 × 2 mm engraved code is optional. Without it, a shop can match the piece by its photographs, weight and your counter pass. If a code wears away, the original shop can verify the piece and link a new one.</p></details><details><summary>What if I don’t use a smartphone?</summary><p>The shop can register you as an offline buyer. You keep your paper receipt and get a text message with the record ID, weight and receipt number. If the receipt is lost years later, that shop can still find the purchase.</p></details><details><summary>It’s a surprise gift. Can I claim it later?</summary><p>Yes. The shop ties the record to your mobile number and invoice. When you install the app, you add it with a texted code and the last four digits of the invoice, then transfer it to the person you bought it for.</p></details><details><summary>Do you store my home address?</summary><p>No. AURUM never asks for it, so a list of who owns gold can’t become a map of where it is kept. Invoices are encrypted.</p></details><details><summary>Can I use AURUM today?</summary><p>Not yet. We have finished the design and a clickable prototype, and we are building the app now. Join the waitlist and we’ll email you when there is something to try.</p></details></div>
+</div></section>
+
+<section class="band light" id="team"><div class="wrap">
+  <div class="head"><h2>The team building AURUM</h2><p>We are five software engineering students at the Informatics Institute of Technology in Colombo, working towards University of Westminster degrees.</p></div>
+  <ul class="team"><li><img src="img/team-perera.webp" alt="Portrait of R. A. H. D. Perera" width="480" height="600" loading="lazy"><h3>R. A. H. D. Perera</h3><p class="role">Product Owner and Web Lead</p><p class="quiet">Sets the scope and priorities, and builds this website.</p></li><li><img src="img/team-abisheak.webp" alt="Portrait of S. Abisheak" width="480" height="600" loading="lazy"><h3>S. Abisheak</h3><p class="role">Scrum Master and Agile Lead</p><p class="quiet">Runs the sprints, the task board and the risk register.</p></li><li><img src="img/team-senuthi.webp" alt="Portrait of G. D. Senuthi Thewathma Rathnasekara" width="480" height="600" loading="lazy"><h3>G. D. Senuthi Thewathma Rathnasekara</h3><p class="role">System Architect</p><p class="quiet">Designs the architecture, database and security model.</p></li><li><img src="img/team-inuthie.webp" alt="Portrait of D. S. Inuthie Tharinma" width="480" height="600" loading="lazy"><h3>D. S. Inuthie Tharinma</h3><p class="role">UI/UX Designer</p><p class="quiet">Designs the app, the shop portal and the prototype.</p></li><li><img src="img/team-kajendran.webp" alt="Portrait of M. Kajendran" width="480" height="600" loading="lazy"><h3>M. Kajendran</h3><p class="role">Business Analyst and QA/Ethics Lead</p><p class="quiet">Leads requirements, testing, privacy and ethics.</p></li></ul>
+</div></section>
+
+<section class="join" id="join">
+  <img class="neck" src="img/necklace.webp" alt="" width="1200" height="767" loading="lazy">
+  <div class="wrap">
+    <div class="head"><h2>Be first to hold a gold passport.</h2><p>Join the waitlist and we’ll email you when early access opens. It’s free for jewellery owners and for shops that want to try it.</p></div>
+    <form name="waitlist" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" id="form" novalidate>
+      <input type="hidden" name="form-name" value="waitlist">
+      <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <label for="name">Full name<input id="name" name="name" autocomplete="name" required></label>
+      <label for="email">Email address<input id="email" name="email" type="email" autocomplete="email" required></label>
+      <label for="role">I am a<select id="role" name="role"><option>Jewellery owner</option><option>Jeweller or shop manager</option></select></label>
+      <label for="shop" id="shopbox" hidden>Shop name (optional)<input id="shop" name="showroom_name" autocomplete="organization"></label>
+      <label class="tick" for="ok"><input id="ok" type="checkbox" name="pdpa_consent" value="yes" required><span>I agree to AURUM using these details to contact me about early access, as set out in the <a href="#notice">privacy notice</a>.</span></label>
+      <button class="btn" type="submit">Join the waitlist</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<section class="band light priv" id="notice"><div class="wrap">
+  <div class="head"><h2>Privacy notice</h2><p>This covers the waitlist on this website. Project AURUM (Group SE-10) is responsible for your details, under Sri Lanka’s Personal Data Protection Act, No. 9 of 2022.</p></div>
+  <dl><div><dt>What we collect</dt><dd>Your name, email address, whether you own jewellery or run a shop, and a shop name if you give one.</dd></div>
+  <div><dt>Why</dt><dd>To contact you about early access. You agree to this when you tick the box, and you can change your mind at any time.</dd></div>
+  <div><dt>Who can see it</dt><dd>The five of us. The form is stored by Netlify, which hosts this site. We don’t sell or share your details.</dd></div>
+  <div><dt>What we don’t do</dt><dd>This page sets no cookies, runs no trackers, and never asks for your address, NIC number or what jewellery you own.</dd></div>
+  <div><dt>How long we keep it</dt><dd>Until early access opens or the project ends, whichever comes first. Then we delete it.</dd></div>
+  <div><dt>See, correct or delete it</dt><dd>Email <a href="mailto:aurumteam25@gmail.com">aurumteam25@gmail.com</a> and we’ll do it.</dd></div></dl>
+</div></section>
+</main>
+
+<footer id="contact"><div class="wrap">
+  <div class="cols">
+    <div><a class="logo" href="#top"><img src="img/logo.webp" alt="" width="280" height="216" loading="lazy">AURUM</a><p class="about">A private digital passport for gold jewellery in Sri Lanka.</p></div>
+    <div><h2>Explore</h2><ul><li><a href="#how">How it works</a></li><li><a href="#jewellers">For jewellers</a></li><li><a href="#questions">Questions</a></li><li><a href="#notice">Privacy notice</a></li></ul></div>
+    <div><h2>Project</h2><ul><li><a href="https://www.figma.com/proto/vjLyAA8w5VgiOJOPc7ibog/AURUM-Final?node-id=95-980&amp;page-id=95%3A769&amp;starting-point-node-id=95%3A980&amp;scaling=min-zoom">Figma prototype</a></li><li><a href="https://github.com/hperera-dev/project-aurum-atp">GitHub</a></li><li><a href="https://www.iit.ac.lk/">IIT Sri Lanka</a></li></ul></div>
+    <div><h2>Contact</h2><a class="mail" href="mailto:aurumteam25@gmail.com">aurumteam25@gmail.com</a><p class="about">Colombo, Sri Lanka</p></div>
+  </div>
+  <p class="end">© 2026 Project AURUM, Group SE-10. AURUM is a student project in development. Shop names, people and records shown in the screens are samples.</p>
+</div></footer>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
