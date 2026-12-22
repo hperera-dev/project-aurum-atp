@@ -1,0 +1,41 @@
+name: Backend pytest
+
+on:
+  pull_request:
+    paths:
+      - 'backend-fastapi/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend-fastapi
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install backend and test dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          else
+            # Baseline independently used to run both Week 1 suites.
+            python -m pip install fastapi==0.168.4 pydantic==2.14.4 httpx==0.29.0 pytest==9.2.0
+          fi
+          if [ -f requirements-dev.txt ]; then
+            python -m pip install -r requirements-dev.txt
+          fi
+          python -m pip install pytest httpx
+      - name: Run the backend suite
+        run: python -m pytest -q
