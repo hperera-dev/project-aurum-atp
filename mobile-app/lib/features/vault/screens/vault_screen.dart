@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import 'jewellery_passport_screen.dart';
+import '../data/private_note_repository.dart';
 import '../data/mock_vault_data.dart';
 import '../models/jewellery_item.dart';
 import '../widgets/jewellery_item_card.dart';
@@ -18,33 +20,12 @@ class _VaultScreenState extends State<VaultScreen> {
   String? _shop;
   bool _grid = true;
 
+  final _notes = MemoryPrivateNoteRepository();
+
   void _details(JewelleryItem item) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: AppColors.ivory,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(item.category, style: _heading),
-              Text('${item.issuerOrgName} • ${item.issuerBranchName}'),
-              const Divider(height: 28),
-              Text('Asset ID   ${item.assetUuid}'),
-              Text('Fineness   ${item.fineness}‰'),
-              Text('Gross weight   ${item.grossWeightG} g'),
-              Text('Net gold   ${item.netGoldWeightG} g'),
-              Text(item.isRetailerVerified ? 'Retailer verified' : item.provenanceType),
-              const SizedBox(height: 14),
-              const Text('Private note', style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(item.privateNote ?? 'No note yet'),
-            ],
-          ),
-        ),
-      ),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => JewelleryPassportScreen(item: item, notes: _notes, isDemo: true),
+    ));
   }
 
   static const _heading = TextStyle(
