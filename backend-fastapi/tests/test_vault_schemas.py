@@ -143,3 +143,49 @@ def test_invalid_input(schema, payload, field):
     with pytest.raises(ValidationError) as exc:
         schema.model_validate(payload)
     assert exc.value.errors()[0]["loc"] == (field,)
+
+
+@pytest.mark.parametrize("field", ["gross_weight_g", "net_gold_weight_g", "total_net_gold_g"])
+@pytest.mark.parametrize("invalid", ["15.0", "12.4509", "15.00", "15.0000", Decimal("1.0001")])
+def test_weight_precision(field, invalid):
+    schema, payload = (VaultResponse, VAULT) if field in VAULT else (JewelleryItemResponse, ITEM)
+    with pytest.raises(ValidationError) as exc:
+        schema.model_validate({**payload, field: invalid})
+    assert exc.value.errors()[0]["loc"] == (field,)
+
+
+@pytest.mark.parametrize("field", [
+    "daily_cbsl_24k_gram_lkr", "daily_cbsl_22k_gram_lkr", "live_metal_value_lkr",
+])
+@pytest.mark.parametrize("invalid", ["34050.7", "34050.755", "0.000", Decimal("0.001")])
+def test_lkr_precision(field, invalid):
+    with pytest.raises(ValidationError) as exc:
+        VaultResponse.model_validate({**VAULT, field: invalid})
+    assert exc.value.errors()[0]["loc"] == (field,)
+
+
+@pytest.mark.parametrize("invalid", [
+    "NaN", "Infinity", "-Infinity", "1e3", "1.00e+2", "1.000e0", " 1.00", "1.000\n",
+    "1_0.00", "1,000.000", "1", "", None, True, 1, 1.5, Decimal("NaN"), Decimal("Infinity"),
+])
+def test_invalid_decimals_rejected_for_both_scales(invalid):
+    for field in ("total_net_gold_g", "live_metal_value_lkr"):
+        with pytest.raises(ValidationError) as exc:
+            VaultResponse.model_validate({**VAULT, field: invalid})
+        assert exc.value.errors()[0]["loc"] == (field,)
+
+
+def test_fixed_format_for_internal_decimals_and_zero():
+    vault = VaultResponse.model_validate({
+        **VAULT, "daily_cbsl_24k_gram_lkr": Decimal("1E+3"),
+        "daily_cbsl_22k_gram_lkr": Decimal("123.4"),
+        "total_net_gold_g": Decimal("0E-9"), "live_metal_value_lkr": Decimal(0),
+        "items": [{**ITEM, "gross_weight_g": Decimal("15"), "net_gold_weight_g": "0.000"}],
+    })
+    data = json.loads(vault.model_dump_json())
+    assert data["daily_cbsl_24k_gram_lkr"] == "1000.00"
+    assert data["daily_cbsl_22k_gram_lkr"] == "123.40"
+    assert data["live_metal_value_lkr"] == "0.00"
+    assert data["total_net_gold_g"] == "0.000"
+    assert data["items"][0]["gross_weight_g"] == "15.000"
+    assert data["items"][0]["net_gold_weight_g"] == "0.000"

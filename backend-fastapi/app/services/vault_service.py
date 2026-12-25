@@ -73,6 +73,8 @@ class VaultService:
         for rate in (rates.rate_24k, rates.rate_22k):
             if not isinstance(rate, Decimal) or not rate.is_finite() or rate <= 0:
                 raise ReferenceRateError("Expected positive, finite Decimal rates")
+            if rate != Decimal(format(rate, ".2f")):
+                raise ReferenceRateError("Reference rates cannot include fractional cents")
         return rates
 
     def get_vault(

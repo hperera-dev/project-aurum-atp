@@ -1,11 +1,12 @@
 """Customer vault payloads from Week 1 API contract sections 2 and 3.5."""
 
+import re
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, StrictInt
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, StrictInt, WithJsonSchema
 
 
 class JewelleryProvenance(StrEnum):
@@ -22,15 +23,28 @@ class JewelleryStatus(StrEnum):
     RETIRED_MELTED = "RETIRED_MELTED"
 
 
-def _decimal_input(value: object) -> str | Decimal:
-    # Numeric JSON literals can lose trailing zeros before validation.
-    if not isinstance(value, (str, Decimal)):
-        raise ValueError("Expected a decimal string or Decimal")
-    return value
+def _fixed_scale(places: int):
+    pattern = rf"^-?[0-9]+\.[0-9]{{{places}}}$"
+
+    def validate(value: object) -> Decimal:
+        if isinstance(value, str) and re.fullmatch(pattern, value):
+            return Decimal(value)
+        if isinstance(value, Decimal) and value.is_finite():
+            # Internal Decimals may need padding. Never round away significant digits.
+            fixed = Decimal(format(value, f".{places}f"))
+            if fixed == value:
+                return fixed
+        raise ValueError(f"Expected exactly {places} decimal places")
+
+    return Annotated[
+        Decimal, BeforeValidator(validate),
+        WithJsonSchema({"type": "string", "pattern": pattern}),
+    ]
 
 
-# Pydantic v2 serializes Decimal as a JSON string without rounding.
-VaultDecimal = Annotated[Decimal, BeforeValidator(_decimal_input)]
+# Pydantic serializes the validated, fixed-scale Decimal as a JSON string.
+GoldWeight = _fixed_scale(3)
+LkrAmount = _fixed_scale(2)
 
 
 class JewelleryItemResponse(BaseModel):
@@ -41,8 +55,8 @@ class JewelleryItemResponse(BaseModel):
     provenance_type: JewelleryProvenance
     category: str
     fineness: StrictInt
-    gross_weight_g: VaultDecimal
-    net_gold_weight_g: VaultDecimal
+    gross_weight_g: GoldWeight
+    net_gold_weight_g: GoldWeight
     status: JewelleryStatus
     private_note: str | None
     studio_photo_url: str | None
@@ -50,10 +64,10 @@ class JewelleryItemResponse(BaseModel):
 
 class VaultResponse(BaseModel):
     rate_date: date
-    daily_cbsl_24k_gram_lkr: VaultDecimal
-    daily_cbsl_22k_gram_lkr: VaultDecimal
-    total_net_gold_g: VaultDecimal
-    live_metal_value_lkr: VaultDecimal
+    daily_cbsl_24k_gram_lkr: LkrAmount
+    daily_cbsl_22k_gram_lkr: LkrAmount
+    total_net_gold_g: GoldWeight
+    live_metal_value_lkr: LkrAmount
     valuation_disclaimer: str
     items: list[JewelleryItemResponse]
 

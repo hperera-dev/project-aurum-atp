@@ -115,7 +115,7 @@ def test_half_up_only_on_final_sum(provider, count, expected):
     ])
     data = VaultService(repo, provider).get_vault(customer_id="alpha").model_dump(mode="json")
     assert data["live_metal_value_lkr"] == expected
-    assert data["total_net_gold_g"] == ("0.0200" if count == 1 else "0.0400")
+    assert data["total_net_gold_g"] == ("0.020" if count == 1 else "0.040")
 
 
 @pytest.mark.parametrize("snapshot", [
@@ -126,6 +126,7 @@ def test_half_up_only_on_final_sum(provider, count, expected):
     replace(RATES, rate_22k=Decimal("-1")),
     replace(RATES, rate_24k=Decimal("NaN")),
     replace(RATES, rate_22k=Decimal("Infinity")),
+    replace(RATES, rate_22k=Decimal("34050.755")),
     replace(RATES, rate_22k=1.5),
 ])
 def test_reject_incomplete_or_invalid_rates(service, provider, snapshot):

@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from http import HTTPStatus
 
 import pytest
 from fastapi import FastAPI
@@ -15,6 +16,19 @@ from .in_memory_vault import InMemoryVaultRepository
 
 ITEMS = "/api/v1/vault/items"
 NOTES = f"{ITEMS}/AU-000452/notes"
+
+
+def assert_problem(response, status, slug, detail):
+    assert response.status_code == status
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.json() == {
+        "type": f"https://aurum.lk/errors/vault/{slug}",
+        "title": HTTPStatus(status).phrase,
+        "status": response.status_code,
+        "detail": detail,
+        "error_code": "VAULT_" + slug.upper().replace("-", "_"),
+    }
 
 
 class TestRates:
@@ -83,6 +97,10 @@ def test_multi_retailer_vault(client):
     assert data["daily_cbsl_22k_gram_lkr"] == "31213.25"
     assert data["daily_cbsl_24k_gram_lkr"] == "34050.75"
     assert data["rate_date"] == "2026-12-21"
+    assert {i["asset_uuid"]: (i["gross_weight_g"], i["net_gold_weight_g"])
+            for i in data["items"]} == {
+        "AU-000452": ("15.000", "12.450"), "AU-000454": ("4.200", "3.500"),
+    }
     assert "customer_id" not in response.text
 
 
@@ -91,6 +109,7 @@ def test_empty(client):
     response = client.get(ITEMS)
     assert response.status_code == 200
     assert response.json()["items"] == []
+    assert response.json()["total_net_gold_g"] == "0.000"
     assert response.json()["live_metal_value_lkr"] == "0.00"
 
 
@@ -103,10 +122,14 @@ def test_filtered(client, source, asset, weight):
     assert response.status_code == 200
     assert [i["asset_uuid"] for i in response.json()["items"]] == [asset]
     assert response.json()["total_net_gold_g"] == weight
+    expected = "388604.96" if asset == "AU-000452" else "109246.38"
+    assert response.json()["live_metal_value_lkr"] == expected
+    assert response.json()["items"][0]["net_gold_weight_g"] == weight
 
 
 def test_invalid_filter(client):
-    assert client.get(ITEMS, params={"provenance_type": "OTHER"}).status_code == 422
+    response = client.get(ITEMS, params={"provenance_type": "sensitive-filter"})
+    assert_problem(response, 422, "invalid-request", "Invalid vault request")
 
 
 @pytest.mark.parametrize("note", ["Updated gift", "", None])
@@ -130,8 +153,7 @@ def test_save_and_read_back(client, note, caplog):
 def test_invalid_patch_is_redacted_and_does_not_write(client, payload):
     before = client.get(ITEMS).json()
     response = client.patch(NOTES, json=payload)
-    assert response.status_code == 422
-    assert response.json() == {"detail": "Invalid vault request"}
+    assert_problem(response, 422, "invalid-request", "Invalid vault request")
     assert client.get(ITEMS).json() == before
 
 
@@ -145,7 +167,8 @@ def test_untrusted_identity_and_indistinguishable_misses(client):
     missing = client.patch(f"{ITEMS}/missing/notes", json=body, **spoof)
     assert foreign.status_code == missing.status_code == 404
     assert foreign.content == missing.content
-    assert foreign.json() == {"detail": "Jewellery item not found"}
+    for response in (foreign, missing):
+        assert_problem(response, 404, "item-not-found", "Jewellery item not found")
     client.app.dependency_overrides[get_principal] = lambda: VaultPrincipal("beta", "CUSTOMER")
     assert client.get(ITEMS).json()["items"][0]["private_note"] == "Beta only"
 
@@ -157,6 +180,10 @@ def check_denied(client, status):
         client.patch(NOTES, json={"private_note": "sensitive"}, headers=headers),
     ):
         assert response.status_code == status
+        assert response.headers["content-type"] == "application/problem+json"
+        assert response.json()["status"] == status
+        if status == 401:
+            assert response.headers["www-authenticate"] == "Bearer"
         assert "sensitive" not in response.text
         assert "Gift" not in response.text
 
@@ -183,7 +210,7 @@ def test_missing_rates(client, monkeypatch):
     monkeypatch.setattr(TestRates, "get_rates", lambda self: None)
     response = client.get(ITEMS)
     assert response.status_code == 503
-    assert response.json() == {"detail": "Gold reference rates unavailable"}
+    assert_problem(response, 503, "rates-unavailable", "Gold reference rates unavailable")
     assert client.patch(NOTES, json={"private_note": "Gift"}).status_code == 200
 
 
@@ -191,7 +218,7 @@ def test_unsupported_valuation(client):
     client.app.dependency_overrides[get_principal] = lambda: VaultPrincipal("gamma", "CUSTOMER")
     response = client.get(ITEMS)
     assert response.status_code == 409
-    assert response.json() == {"detail": "Vault valuation unsupported"}
+    assert_problem(response, 409, "unsupported-valuation", "Vault valuation unsupported")
 
 
 def test_preview_docs(client):
@@ -199,3 +226,46 @@ def test_preview_docs(client):
     paths = client.get("/openapi.json").json()["paths"]
     assert set(paths) == {ITEMS, f"{ITEMS}/{{asset_uuid}}/notes"}
     assert [p["name"] for p in paths[ITEMS]["get"]["parameters"]] == ["provenance_type"]
+
+
+@pytest.mark.parametrize("body", [b"", b"null", b"[]", b'{"private_note":"sensitive"'])
+def test_invalid_body_never_echoed(client, body):
+    response = client.patch(NOTES, content=body, headers={"Content-Type": "application/json"})
+    assert_problem(response, 422, "invalid-request", "Invalid vault request")
+
+
+def test_openapi_problems_and_decimal_patterns(client):
+    spec = client.get("/openapi.json").json()
+    get = spec["paths"][ITEMS]["get"]["responses"]
+    patch = spec["paths"][f"{ITEMS}/{{asset_uuid}}/notes"]["patch"]["responses"]
+    for operation, code in [(get, "422"), (patch, "422"), (patch, "404")]:
+        content = operation[code]["content"]
+        assert set(content) == {"application/problem+json"}
+        schema = content["application/problem+json"]["schema"]
+        assert set(schema["required"]) == {"type", "title", "status", "detail", "error_code"}
+        assert schema["properties"]["status"]["type"] == "integer"
+    models = spec["components"]["schemas"]
+    for model, fields in [
+        ("JewelleryItemResponse", ["gross_weight_g", "net_gold_weight_g"]),
+        ("VaultResponse", ["total_net_gold_g", "daily_cbsl_24k_gram_lkr",
+                           "daily_cbsl_22k_gram_lkr", "live_metal_value_lkr"]),
+    ]:
+        for field in fields:
+            prop = models[model]["properties"][field]
+            assert prop["type"] == "string"
+            places = 3 if field.endswith("_g") else 2
+            assert prop["pattern"] == rf"^-?[0-9]+\.[0-9]{{{places}}}$"
+
+
+def test_problem_handling_is_local_to_router():
+    app = create_test_app()
+
+    @app.get("/unrelated")
+    def unrelated(number: int):
+        return number
+
+    with TestClient(app) as client:
+        assert_problem(client.patch(NOTES, json={}), 422, "invalid-request", "Invalid vault request")
+        unrelated_response = client.get("/unrelated")
+        assert unrelated_response.status_code == 422
+        assert unrelated_response.headers["content-type"] == "application/json"
